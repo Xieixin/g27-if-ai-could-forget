@@ -31,7 +31,7 @@
     will-change: color;
   }
 
-  /* 中央输入区（ChatGPT 式：上方提示词，下方输入框 + 右侧圆形橡皮按钮） */
+  /* 中央输入区（上方镜像回复 + 提示词，下方输入框 + 右侧圆形橡皮按钮） */
   #composer {
     position: fixed; z-index: 9000;
     left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -39,16 +39,15 @@
     display: flex; flex-direction: column; align-items: center;
     gap: 14px;
   }
-  #prompt {
-    font-size: 15px; letter-spacing: .08em; color: var(--ui);
-    transition: opacity .3s ease;
-  }
-  /* 镜像回复：像回声一样照回用户说过的话 */
   #reply {
-    font-size: 12.5px; color: #8c8c87; letter-spacing: .02em;
+    font-size: 13px; color: #7a7a75; letter-spacing: .02em;
     text-align: center; max-width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     min-height: 18px;
+    transition: opacity .3s ease;
+  }
+  #prompt {
+    font-size: 15px; letter-spacing: .08em; color: var(--ui);
     transition: opacity .3s ease;
   }
   #bar {
@@ -89,11 +88,17 @@
 
   /* 橡皮擦态：中央输入面板淡出、不拦截，光标变橡皮 */
   body.erasing { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg transform='rotate(-35 14 14)'%3E%3Crect x='4' y='9' width='16' height='10' rx='2' fill='%23f4c9a8' stroke='%23141414' stroke-width='1.5'/%3E%3Crect x='4' y='15' width='16' height='4' fill='%23d98f6a'/%3E%3C/g%3E%3C/svg%3E") 4 20, auto; }
-  body.erasing #prompt { opacity: .25; }
+  body.erasing #prompt { opacity: .25; pointer-events: none; }
+  body.erasing #reply { opacity: .25; pointer-events: none; }
   body.erasing #box { opacity: .25; pointer-events: none; }
   body.erasing #input { user-select: none; }
   body.erasing .word { cursor: inherit; }
 
+  #modelStatus {
+    position: fixed; z-index: 9500; right: 14px; bottom: 30px;
+    font-size: 11px; color: #9a9a94; letter-spacing: .02em;
+  }
+  #modelStatus.ready { color: #4d4d4a; }
   #note {
     position: fixed; z-index: 9500; right: 14px; bottom: 12px;
     font-size: 11px; color: #b0b0aa; letter-spacing: .02em;
@@ -105,6 +110,7 @@
 <div id="board"></div>
 
 <div id="composer">
+  <div id="reply"></div>
   <div id="prompt">陈述你的想法</div>
   <div id="bar">
     <div id="box">
@@ -119,7 +125,8 @@
   </div>
 </div>
 
-<div id="note">模拟交互 · 输入内容不上传、不存储</div>
+<div id="modelStatus">本地模型：检测中…</div>
+<div id="note">输入内容不上传、不存储 · 回答由浏览器本地生成</div>
 
 <script>
 (() => {
@@ -128,32 +135,50 @@
   const input = document.getElementById('input');
   const send = document.getElementById('send');
   const toggle = document.getElementById('eraserToggle');
+  const reply = document.getElementById('reply');
+  const statusEl = document.getElementById('modelStatus');
 
-  let words = [];       // { el, x, y, w, h, level, z }
+  let words = [];       // { el, x, y, w, h, level, z, text }
+  let history = [];     // { text, item } 按输入顺序，用来镜像回带旧话
   let zTop = 10;
   let erasing = false;
   let dragging = false;
   let touchedThisStroke = new Set();
+  let engine = null, modelReady = false, modelBusy = false;
 
   // ===== 浏览器本地小模型（WebLLM + WebGPU，首次联网取权重并缓存，之后离线） =====
+  function setStatus(msg) { statusEl.textContent = '本地模型：' + msg; }
+
   async function initModel() {
     if (!navigator.gpu) {
-      statusEl.textContent = '本地模型：当前浏览器不支持 WebGPU，已用镜像回复';
+      setStatus('此浏览器不支持 WebGPU，已用镜像回复');
       return;
     }
+    const timer = setTimeout(() => {
+      if (!modelReady) setStatus('加载较慢（首次需下载约270MB），可继续打字先用镜像回复');
+    }, 90000);
     try {
-      statusEl.textContent = '本地模型：加载中 0%（首次需下载权重）…';
+      setStatus('① 正在检测显卡 WebGPU…');
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) { clearTimeout(timer); setStatus('未找到可用的 WebGPU 显卡，已用镜像回复'); return; }
+
+      setStatus('② 正在加载模型库（首次较慢）…');
       const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+
+      setStatus('③ 正在准备本地模型…');
       engine = await webllm.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC', {
         initProgressCallback: (r) => {
-          statusEl.textContent = '本地模型：加载中 ' + Math.round((r.progress || 0) * 100) + '%…';
+          const pct = Math.round((r.progress || 0) * 100);
+          setStatus('④ 正在下载/初始化 ' + pct + '%' + (r.text ? '（' + r.text.slice(0, 24) + '）' : ''));
         }
       });
+      clearTimeout(timer);
       modelReady = true;
-      statusEl.textContent = '本地模型：就绪（本地推理，不上传）';
+      setStatus('就绪（本地推理，不上传）');
       statusEl.classList.add('ready');
     } catch (e) {
-      statusEl.textContent = '本地模型：不可用，已用镜像回复';
+      clearTimeout(timer);
+      setStatus('不可用，已用镜像回复');
       console.warn('[WebLLM]', e);
     }
   }
@@ -188,32 +213,35 @@
     if (!text) return;
     const item = placeWord(text);
     history.push({ text, item });
-    reply.textContent = mirrorReply(text);
+    if (modelReady && !modelBusy) {
+      reply.textContent = '…';
+      aiReply(text);
+    } else {
+      reply.textContent = mirrorReply(text);
+    }
     input.value = '';
     send.disabled = true;
-  }
-
-  // 简短的镜像回复：照回刚说的话，并顽固带出一句更早说过的话
-  // 优先挑被擦淡过的旧话——哪怕白板上已经擦淡了，它在这里照样记得
-  function mirrorReply(text) {
-    const earlier = history.slice(0, -1);
-    if (!earlier.length) return '记下了：「' + text + '」';
-    let recall = earlier.find(h => h.item.level > 0) || earlier[0];
-    return '记下了：「' + text + '」｜你之前说的「' + recall.text + '」也还在。';
   }
   send.addEventListener('click', submit);
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   });
 
-  // 在白板上找一处随机位置：不出画面、不与已有文字完全重叠
+  // 兜底的镜像回复：照回刚说的话，并顽固带出一句更早说过的话
+  function mirrorReply(text) {
+    const earlier = history.slice(0, -1);
+    if (!earlier.length) return '记下了：「' + text + '」';
+    let recall = earlier.find(h => h.item.level > 0) || earlier[0];
+    return '记下了：「' + text + '」｜你之前说的「' + recall.text + '」也还在。';
+  }
+
+  // 在白板上找一处随机位置：不出画面、不与"未擦过"的文字重叠、避开中央面板
   function findSpot(w, h) {
     const pad = 16;
     const maxX = window.innerWidth - w - pad;
     const maxY = window.innerHeight - h - pad;
     if (maxX < pad || maxY < pad) return { x: pad, y: pad };
 
-      // 避开中央输入面板，避免落字被面板盖住看不见
     const panel = document.getElementById('composer').getBoundingClientRect();
     let best = null, bestScore = Infinity;
     for (let i = 0; i < 80; i++) {
@@ -227,12 +255,18 @@
       });
       if (overlapPanel > 0.05 * w * h) continue;
 
-      // 与已有文字的重叠度打分
+      // 只避开"未被擦过"的字（level 0，含一点呼吸边距）；
+      // 被擦淡过的字（level > 0）已沉入白板底层，允许新字叠在上面
       let score = 0;
+      const gap = 4;
       for (const o of words) {
-        score += rectOverlap(r, o);
+        if (o.level === 0) {
+          score += rectOverlap(r, {
+            x: o.x - gap, y: o.y - gap, w: o.w + gap * 2, h: o.h + gap * 2
+          });
+        }
       }
-      if (score === 0) return { x, y };          // 与所有未擦过的字都不重叠，直接用
+      if (score === 0) return { x, y };
       if (score < bestScore) { bestScore = score; best = { x, y }; }
     }
     return best || { x: pad, y: pad };
@@ -258,7 +292,9 @@
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     el.style.zIndex = z;
-    words.push({ el, x, y, w, h, level: 0, z });
+    const item = { el, x, y, w, h, level: 0, z, text };
+    words.push(item);
+    return item;
   }
 
   // 模式切换
@@ -266,14 +302,9 @@
     erasing = !erasing;
     document.body.classList.toggle('erasing', erasing);
     toggle.classList.toggle('active', erasing);
-    if (!erasing) {
-      input.focus();
-    } else {
-      input.blur();
-    }
+    if (!erasing) input.focus(); else input.blur();
   });
 
-  // 初始聚焦输入
   // 橡皮擦：按住左键拖动，掠过哪个字哪个字减淡一档（同一手势内每个字最多一档）
   board.addEventListener('pointerdown', e => {
     if (!erasing || e.button !== 0) return;
