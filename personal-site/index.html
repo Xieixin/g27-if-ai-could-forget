@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谢欣 · 个人网站</title>
+<style>
+  :root { --ink:#141414; --bg:#fbfbf9; --muted:#7a7a75; --line:#e2e2dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.8; }
+  .wrap { max-width:760px; margin:0 auto; padding:8vh 24px 12vh; }
+  header { border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:48px; }
+  h1 { font-size:clamp(30px,4vw,44px); margin:0 0 8px; font-weight:600; letter-spacing:.02em; }
+  .sub { color:var(--muted); font-size:15px; }
+  section { margin-bottom:56px; }
+  h2 { font-size:20px; font-weight:600; margin:0 0 18px; display:flex; align-items:baseline; gap:12px; }
+  h2 span { font-size:12px; color:var(--muted); letter-spacing:.12em; font-weight:400; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin:12px 0; background:#fff; }
+  .card h3 { margin:0 0 8px; font-size:16px; font-weight:600; }
+  .card p { margin:0; color:#444; font-size:14.5px; }
+  .todo { display:inline-block; background:#f2efe6; border:1px dashed #b9b2a0; color:#6b6350;
+    padding:6px 12px; border-radius:6px; font-size:13.5px; margin:4px 0; }
+  ul { padding-left:1.3em; color:#444; font-size:14.5px; }
+  a { color:var(--ink); }
+  footer { border-top:1px solid var(--line); padding-top:20px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>谢欣</h1>
+    <div class="sub">天津美术学院 · 人工智能艺术学院　·　关注 3D 生成、AI 辅助游戏制作与交互艺术</div>
+  </header>
+
+  <section>
+    <h2>过去半年的作品与 AI 小实验 <span>01</span></h2>
+    <div class="card">
+      <h3>Tripo3D AI 生成 3D 模型</h3>
+      <p>用 Tripo3D 把文字/图片转成可用的 3D 模型，试玩不同的提示词与建模参数，积累一批可直接放进场景的资产。</p>
+    </div>
+    <div class="card">
+      <h3>Codex 接入 UE 进行游戏制作</h3>
+      <p>用 Codex 辅助编写脚本、接入 Unreal Engine 搭建玩法原型，探索 AI 编码与游戏引擎联动的工作流。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>我平时怎么真实用 AI <span>02</span></h2>
+    <p class="muted">常用工具 + 一个真实踩过的坑。</p>
+    <ul>
+      <li><b>常用工具</b>：豆包（日常问答、查资料）、ChatGPT（写作与思路梳理）、Codex（写代码、接 UE 做游戏）。</li>
+      <li><b>一个真坑 · "豆包老奶奶"</b>：用豆包学东西时，为了让它讲细一点，随口说"把我当成一个老奶奶来教"。结果后来它时不时还把我当奶奶——随口一句话被记住、想让它忘却忘不掉。这个别扭感后来成了本课作品《如果 AI 会遗忘》的起点。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>本课小组项目里我负责的模块 <span>03</span></h2>
+    <div class="card">
+      <h3>G27《如果 AI 会遗忘》· 独立完成</h3>
+      <p>谱系调研与一手经历梳理（proposal.md）+ 视觉定调 + 前端交互实现（demo/index.html）+ 浏览器本地模型接入与部署 + README / 失败复盘。作品入口：<a href="https://xieixin.github.io/course-aigc-practice-g27/demo/">https://xieixin.github.io/course-aigc-practice-g27/demo/</a></p>
+    </div>
+  </section>
+
+  <footer>
+    GitHub：<a href="https://github.com/Xieixin">@Xieixin</a>
+  </footer>
+
+</div>
+</body>
+</html>
