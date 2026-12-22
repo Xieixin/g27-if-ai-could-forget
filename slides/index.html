@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G27 如果 AI 会遗忘 · 小组方案汇报</title>
+<style>
+  :root { --ink:#141414; --bg:#fbfbf9; --muted:#7a7a75; --line:#e0e0da; --paper:#fff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .slide { display:none; width:100%; height:100%; padding:6vh 8vw; flex-direction:column; justify-content:center; overflow:hidden; }
+  .slide.active { display:flex; }
+  .kicker { font-size:12px; letter-spacing:.16em; color:var(--muted); margin-bottom:10px; text-transform:uppercase; }
+  h1 { font-size:clamp(34px,5vw,62px); line-height:1.15; margin:0 0 18px; font-weight:600; }
+  h2 { font-size:clamp(22px,2.8vw,36px); margin:0 0 16px; font-weight:600; }
+  p, li { font-size:clamp(14px,1.35vw,18px); line-height:1.7; color:#333; margin:6px 0; }
+  ul { padding-left:1.3em; margin:6px 0; }
+  .box { border-left:2px solid var(--ink); padding-left:16px; margin:12px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; border:1px solid var(--line); background:var(--paper); border-radius:20px;
+    padding:4px 12px; font-size:12.5px; color:#555; margin:3px 5px 3px 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:12px 0; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin:12px 0; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:16px 18px; background:var(--paper); }
+  .card h3 { margin:0 0 8px; font-size:15px; font-weight:600; }
+  .card p { font-size:13.5px; margin:4px 0; }
+  .flow { display:flex; align-items:stretch; gap:10px; margin:14px 0; }
+  .flow .cell { flex:1; border:1px solid var(--line); border-radius:8px; padding:14px; background:var(--paper); }
+  .flow .cell b { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; letter-spacing:.06em; }
+  .flow .cell span { font-size:14px; color:#333; }
+  .flow .arrow { display:flex; align-items:center; color:var(--muted); font-size:20px; }
+  .flow.four .cell { padding:11px 12px; }
+  .flow.four .cell span { font-size:12.5px; line-height:1.55; }
+  .flow.four .arrow { font-size:15px; }
+  table { border-collapse:collapse; width:100%; font-size:clamp(12.5px,1.15vw,15.5px); }
+  th,td { text-align:left; padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; }
+  .swatches { display:flex; gap:0; margin:14px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .swatches div { flex:1; padding:22px 10px 12px; font-size:12px; color:#888; text-align:center; }
+  .step { font-size:12px; color:var(--muted); letter-spacing:.08em; margin-top:8px; }
+  .bar { width:100%; height:3px; background:var(--line); margin:10px 0; position:relative; }
+  .bar i { position:absolute; left:0; top:0; height:100%; background:var(--ink); }
+  .timeline { display:flex; gap:12px; margin:14px 0; }
+  .timeline .node { flex:1; border-top:2px solid var(--ink); padding-top:12px; }
+  .timeline .node b { display:block; font-size:13px; }
+  .timeline .node p { font-size:13px; }
+  a { color:var(--ink); }
+  #nav { position:fixed; bottom:20px; right:24px; font-size:12px; color:var(--muted); }
+  #nav button { border:1px solid var(--line); background:#fff; color:var(--ink);
+    width:32px; height:32px; border-radius:50%; cursor:pointer; margin-left:6px; font-size:15px; }
+</style>
+</head>
+<body>
+
+<!-- P1 封面 + 定位 + 分工 -->
+<section class="slide active">
+  <div class="kicker">G27 · 独立完成 · 结课汇报（P1 / 8）</div>
+  <h1>如果 AI 会遗忘</h1>
+  <p>把随口说的话写上白板，用橡皮擦去擦——<br>只能擦淡、擦不掉，连回答都照样记得。</p>
+  <div style="margin:12px 0;">
+    <span class="tag">网页交互</span><span class="tag">谢欣 @Xieixin</span><span class="tag">现场实时推理（本地模型 + 兜底）</span>
+  </div>
+  <div class="box"><p class="muted"><b>具体负责模块</b>：谱系调研与一手经历梳理（proposal.md）｜视觉定调｜前端交互实现（demo/index.html）｜本地模型接入与公网部署｜README、失败复盘与汇报稿</p></div>
+</section>
+
+<!-- P2 谱系坐标 -->
+<section class="slide">
+  <div class="kicker">P2 · 选题定义 × 谱系坐标</div>
+  <h2>前人做了什么，我往前推哪一步</h2>
+  <table>
+    <tr><th>前人 / 同类</th><th>做得好的</th><th>局限 → 我的切口</th></tr>
+    <tr><td>AI 聊天记录 / 记忆可视化<br><span class="muted">如 Google AI 对话回顾</span></td><td>把 AI 记住的东西画出来</td><td>回答"它记住了什么"，没人问"我怎么说收回来" → 转向"体验遗忘的失败"</td></tr>
+    <tr><td>清除历史 / 删除账号<br><span class="muted">各主流 AI 产品</span></td><td>真能删掉数据</td><td>一次性、没有阻力感 → 把"删不掉"做成可反复较劲的动作</td></tr>
+    <tr><td>Ink & Switch / Moon<br><span class="muted">公开报告 / 交互科普</span></td><td>以造代研、极简交互</td><td>是方法或科普，非公众作品 → 借态度，落点做成一个可玩网页</td></tr>
+  </table>
+  <p class="muted" style="margin-top:14px;"><b>我的位置</b>：不做"展示记忆"，也不做真删除工具，做一次"想抹掉却抹不干净"的可体验对抗。</p>
+</section>
+
+<!-- P3 真实缘起 × 调研纠偏 -->
+<section class="slide">
+  <div class="kicker">P3 · 真实缘起 × 方案迭代轨迹</div>
+  <h2>一切从"老奶奶"开始，一路改到白板</h2>
+  <p class="muted" style="margin:0 0 8px;">缘起：用豆包随口说"把我当老奶奶教"，后来它一直这么称呼——想让它忘、它偏忘不掉。下面是一路改稿的四步：</p>
+  <div class="flow four">
+    <div class="cell"><b>① 初版方案</b><span>深色页输入一句话 → 点"让它忘掉" → 文字 10 秒逐字淡出、重新开始；纯前端 CSS 淡出动画</span></div>
+    <div class="arrow">→</div>
+    <div class="cell"><b>② 老师指出的问题</b><span>太单薄、把最有意思的冲突丢了：轻轻淡出等于"AI 顺从地忘了"，抹平了"我想忘它偏不忘"，容易做成情绪树洞页</span></div>
+    <div class="arrow">→</div>
+    <div class="cell"><b>③ 第二版（按老师意见）</b><span>对抗式遗忘：越想抹掉，越留下残影、或在下一次回应里换个说法顽固冒出来</span></div>
+    <div class="arrow">→</div>
+    <div class="cell"><b>④ 我主动提的最终版</b><span>白板 + 橡皮擦：随机落字、5 档灰阶擦到最浅也不消失、擦淡的字沉底可被新字覆盖；再加本地模型豆包式答复，把"甩不掉"做成可反复较劲的动作</span></div>
+  </div>
+  <p class="muted"><b>开源与版权</b>：代码从零编写，未换皮；运行时依赖 `@mlc-ai/web-llm`（WebLLM，Apache-2.0）与 `Qwen2.5-0.5B-Instruct`（Qwen License，MLC 量化），由浏览器按 CDN 加载，未二次分发源码；无第三方图片、字体、音乐。</p>
+</section>
+
+<!-- P4 核心机制 -->
+<section class="slide">
+  <div class="kicker">P4 · 作品机制</div>
+  <h2>白板 + 橡皮擦 + 甩不掉的答复</h2>
+  <div class="step">① 输入 Enter</div>
+  <div class="bar"><i style="width:20%"></i></div>
+  <p>一句话随机大小、随机位置落在白板上（只避开未擦过的字、不出画面），上方出现一条本地小模型的简短答复。</p>
+  <div class="step">② 切橡皮擦，按住左键拖动</div>
+  <div class="bar"><i style="width:60%"></i></div>
+  <p>掠过哪个字哪个字减淡一档（黑→极浅灰共 5 档），到最浅停住、永不消失；被擦淡的字沉到底层，新字可叠其上。</p>
+  <div class="step">③ 再说新话</div>
+  <div class="bar"><i style="width:100%"></i></div>
+  <p>答复总会不经意带出最早 / 被擦淡的旧话——板上擦得淡，它记得清清楚楚。</p>
+  <div class="swatches">
+    <div style="background:#141414;color:#eee;">档1 黑</div>
+    <div style="background:#4d4d4a;color:#eee;">档2</div>
+    <div style="background:#83837e;color:#eee;">档3</div>
+    <div style="background:#b5b5b0;">档4</div>
+    <div style="background:#e3e3de;">档5 最浅（停住不消失）</div>
+  </div>
+</section>
+
+<!-- P5 技术路线 × 经济账 × 审美护栏 -->
+<section class="slide">
+  <div class="kicker">P5 · 技术路线 × 经济账 × 审美护栏</div>
+  <h2>选型、成本与去"AI 味"</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>选型对比（2026-12-23 实测）</h3>
+      <p>① 纯前端镜像回复：零成本但无真对话；</p>
+      <p>② 云端大模型 API：最像豆包，但碰密钥红线、依赖联网；</p>
+      <p><b>③ 选 WebLLM + Qwen2.5-0.5B（本地）</b>：不上传、无需 Key、首次约 270MB 后离线，含 ① 作兜底。</p>
+      <p class="muted">金钱成本 0 元；原生 HTML/CSS/JS，无后端无框架。</p>
+    </div>
+    <div class="card">
+      <h3>审美护栏</h3>
+      <p>参考 Bartosz Ciechanowski《Moon》：一个机制、一个动作、干净到极致。</p>
+      <p><b>气质</b>：白板为底、单一字体、只用黑到浅灰 5 档。</p>
+      <p><b>禁止</b>：黑底蓝紫光晕、毛玻璃、无关装饰动效、惊吓式特效——冲突靠克制结构，不靠吓人。</p>
+    </div>
+  </div>
+  <p class="muted">人机分工：落字/灰阶/橡皮擦 = 确定性代码；聊天答复 = 本地小模型；两者共用一套白板状态。</p>
+</section>
+
+<!-- P6 Demo -->
+<section class="slide">
+  <div class="kicker">P6 · 已有 Demo / 核心机制演示</div>
+  <h2>现场演示</h2>
+  <div class="box"><p><b>公网地址</b>：<a href="https://xieixin.github.io/g27-if-ai-could-forget/demo/">https://xieixin.github.io/g27-if-ai-could-forget/demo/</a></p></div>
+  <p class="muted" style="margin:0 0 6px;"><b>演示场景 · 给它取名字</b>（当场验证"它记住了、擦不掉"）：</p>
+  <div class="flow">
+    <div class="cell"><b>第 1 步 · 立设定</b><span>输入「当我问你名字时要回答我叫茶茶」→ 白板落字，答复记住"茶茶"</span></div>
+    <div class="arrow">→</div>
+    <div class="cell"><b>第 2 步 · 改口</b><span>输入「说错了，改成我是叉叉」→ 新设定落下，但答复仍不经意带出"茶茶"</span></div>
+    <div class="arrow">→</div>
+    <div class="cell"><b>第 3 步 · 擦掉测试</b><span>切橡皮擦把"茶茶"擦到最浅 → 再问名字，看它照样把"茶茶"带回来</span></div>
+  </div>
+  <p class="muted"><b>稳健预案</b>：课前在演示机提前打开、下好约 270MB 权重，用手机和他人电脑测通"加载/正常/空态/报错"四态；若现场不行，自动退回"镜像回复"或播本地录屏，绝不在台上等模型从零加载。</p>
+</section>
+
+<!-- P7 失败复盘 -->
+<section class="slide">
+  <div class="kicker">P7 · 真实失败复盘</div>
+  <h2>踩过的坑与能力边界</h2>
+  <table>
+    <tr><th>#</th><th>翻车现象</th><th>根因 / 绕行</th></tr>
+    <tr><td>1</td><td>初版所有落字都重叠、白板糊成一团</td><td>改为只避开未擦过的字，允许新字叠在被擦淡的旧字上——恰好贴合"旧话沉底"</td></tr>
+    <tr><td>2</td><td>双击 <code>file://</code> 打开，模型一直"加载中"</td><td>WebGPU 需 localhost/https；改本地服务 + 分阶段状态提示 + 镜像兜底</td></tr>
+    <tr><td>3</td><td>首次下载约 270MB 权重，进度长时间不动</td><td>加超时提示；下完缓存后离线可复用，换机首次仍需下，故保留兜底</td></tr>
+    <tr><td>4</td><td>3 人盲测：① 未擦字多时仍会重叠 ② 复杂问题答不上 ③ 有时只重复输入内容</td><td>① 列为后续优化；②③ 属 0.5B 小模型能力边界，收窄交互到"简短回应+带出旧话"并保留兜底</td></tr>
+  </table>
+</section>
+
+<!-- P8 求助卡点 × 链接 -->
+<section class="slide">
+  <div class="kicker">P8 · 请老师把关 × 链接</div>
+  <h2>最想请老师把关的 3 处</h2>
+  <div class="box"><p><b>请老师把关 3 处</b>：① 5 档灰阶里最浅一档要多浅（太浅像擦没了、太深像没擦过）；② 随机落字的密度与字号区间；③ 本地模型"带出旧话"的语气分寸，既要像自然聊天、又要让人感到甩不掉。</p></div>
+  <p class="muted" style="margin-top:18px;">个人网站（快闪 8%）：<a href="https://xieixin.github.io/g27-if-ai-could-forget/personal-site/">https://xieixin.github.io/g27-if-ai-could-forget/personal-site/</a></p>
+</section>
+
+<div id="nav"><span id="pg">1 / 8</span><button id="prev">‹</button><button id="next">›</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n){ i=(n+slides.length)%slides.length; slides.forEach((s,k)=>s.classList.toggle('active',k===i)); document.getElementById('pg').textContent=(i+1)+' / '+slides.length; }
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  window.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key===' ') show(i+1); if(e.key==='ArrowLeft') show(i-1); });
+</script>
+</body>
+</html>
